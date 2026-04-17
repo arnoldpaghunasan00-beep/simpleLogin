@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Signup</title>
+    <style>
+        body { font-family: sans-serif; display: flex; justify-content: center; mt: 50px; }
+        form { border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+        input { display: block; margin-bottom: 10px; width: 200px; padding: 8px; }
+        button { width: 100%; padding: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <form action="/signup" method="POST">
+        <h2>Sign Up</h2>
+        <input type="text" name="username" placeholder="Username" required>
+        <input type="password" name="password" placeholder="Password" required>
+        <button type="submit">Register</button>
+    </form>
+
+</body>
+</html>
