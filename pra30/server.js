@@ -12,7 +12,7 @@ app.use(bodyParser.urlencoded({ extended: false }));
 const db = mysql.createConnection({
     host: '127.0.0.1',
     user: 'rencio', // Replace with your MySQL username
-    password: 'rencio', // Replace with your MySQL password
+    password: 'Rencio@2026!', // Replace with your MySQL password
     database: 'rencio'
 });
 
