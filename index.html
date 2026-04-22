@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimplePost | Connected</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; padding: 20px; }
+        .container { width: 100%; max-width: 500px; }
+        .post-form, .post-card { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        textarea { width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 10px; box-sizing: border-box; resize: none; font-size: 14px; }
+        button { cursor: pointer; border: none; border-radius: 4px; padding: 8px 12px; margin-top: 5px; transition: opacity 0.2s; }
+        button:hover { opacity: 0.8; }
+        .btn-post { background: #1877f2; color: white; width: 100%; font-weight: bold; font-size: 16px; }
+        .btn-delete { background: #ff4d4d; color: white; margin-left: 5px; }
+        .btn-edit { background: #e4e6eb; color: #050505; }
+        .post-content { margin: 10px 0; font-size: 16px; color: #1c1e21; line-height: 1.4; }
+        .post-date { font-size: 12px; color: #65676b; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 style="color: #1877f2;">SimplePost</h2>
+
+    <div class="post-form">
+        <form id="createPostForm">
+            <textarea id="postInput" rows="3" placeholder="What's on your mind?" required></textarea>
+            <button type="submit" class="btn-post">Post</button>
+        </form>
+    </div>
+
+    <div id="postFeed"></div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:3000/api/posts';
+    const postForm = document.getElementById('createPostForm');
+    const postFeed = document.getElementById('postFeed');
+
+    // Load posts on page load
+    window.addEventListener('DOMContentLoaded', fetchPosts);
+
+    // 1. READ: Fetch all posts from server
+    async function fetchPosts() {
+        try {
+            const response = await fetch(API_URL);
+            const posts = await response.json();
+            postFeed.innerHTML = ''; // Clear feed
+            posts.forEach(post => addPostToUI(post.id, post.content, post.created_at));
+        } catch (err) {
+            console.error("Error fetching posts:", err);
+        }
+    }
+
+    // 2. CREATE: Submit new post
+    postForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const content = document.getElementById('postInput').value;
+
+        try {
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content })
+            });
+            const newPost = await response.json();
+            addPostToUI(newPost.id, newPost.content, new Date()); 
+            postForm.reset();
+        } catch (err) {
+            alert("Failed to post.");
+        }
+    });
+
+    // 3. DELETE: Remove from server and UI
+    async function deletePost(id) {
+        if (!confirm("Delete this post?")) return;
+        
+        try {
+            await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+            document.querySelector(`[data-id="${id}"]`).remove();
+        } catch (err) {
+            alert("Failed to delete.");
+        }
+    }
+
+    // 4. UPDATE: Edit post content
+    async function editPost(id) {
+        const postCard = document.querySelector(`[data-id="${id}"]`);
+        const contentPara = postCard.querySelector('.post-content');
+        const newContent = prompt("Edit your post:", contentPara.innerText);
+        
+        if (newContent && newContent.trim() !== "" && newContent !== contentPara.innerText) {
+            try {
+                await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ content: newContent })
+                });
+                contentPara.innerText = newContent;
+            } catch (err) {
+                alert("Failed to update.");
+            }
+        }
+    }
+
+    // UI Helper
+    function addPostToUI(id, content, date) {
+        const postCard = document.createElement('div');
+        postCard.className = 'post-card';
+        postCard.setAttribute('data-id', id);
+
+        const formattedDate = new Date(date).toLocaleString();
+
+        postCard.innerHTML = `
+            <div class="post-date">${formattedDate}</div>
+            <p class="post-content">${content}</p>
+            <button class="btn-edit" onclick="editPost(${id})">Edit</button>
+            <button class="btn-delete" onclick="deletePost(${id})">Delete</button>
+        `;
+        postFeed.prepend(postCard);
+    }
+</script>
+
+</body>
+</html>
