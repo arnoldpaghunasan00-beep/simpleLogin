@@ -15,7 +15,7 @@ app.use(express.static('public')); // Serves your index.html if it's in a /publi
 const db = mysql.createConnection({
     host: 'localhost',
     user: 'rencio', 
-    password: 'rencio', 
+    password: 'Rencio@2026!', 
     database: 'rencio'
 });
 
